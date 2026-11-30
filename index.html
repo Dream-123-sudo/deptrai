@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hồ Viết Đạii</title>
-    <link rel="preload" as="image" href="assets/img/banner_55842709bdf2.webp">
+    <link rel="preload" as="image" href="assets/img/banner_55842709bdf2.webp?v=2">
     <link rel="preload" as="image" href="assets/img/audioImage_0b440956db7b.webp">
     <link rel="preload" as="image" href="assets/img/avatar_2.png">
     <link rel="preload" as="image" href="./template/img/online.png">
@@ -140,7 +140,7 @@
     }
 </style>
 </head>
-<body class="profile-body-1" style=" background: #08040d">
+<body class="profile-body-1" style="background: #000000;">
 <!-- google analytics removed (offline) -->
 <div id="overlay" class="overlay"></div>
 <div closeoutsidepopup="" class="popup_content_container" id="link_preview_container" style="display: none;">
@@ -411,75 +411,12 @@
         }
     }
 </style>
-<video style="position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; object-fit: cover; z-index: -2; pointer-events: none;"
-    id="video" autoplay muted loop playsinline webkit-playsinline preload="auto"
-    poster="assets/img/background_poster.webp"
-    disablePictureInPicture disableRemotePlayback class="background">
-    <source src="assets/media/background.mp4" type="video/mp4">
-</video>
-<script>
-    (function () {
-        const video = document.getElementById('video');
-        if (!video) return;
-
-        video.muted = true;
-        video.loop = true;
-        video.playsInline = true;
-
-        function ensurePlaying() {
-            if (video.paused) {
-                const p = video.play();
-                if (p && typeof p.catch === 'function') {
-                    p.catch(() => { });
-                }
-            }
-        }
-
-        // Start playback as soon as data arrives
-        ensurePlaying();
-        video.addEventListener('canplay', ensurePlaying);
-        video.addEventListener('loadeddata', ensurePlaying);
-
-        // Seamless loop guarantee: never stall at the end of the video
-        video.addEventListener('ended', function () {
-            video.currentTime = 0;
-            ensurePlaying();
-        });
-
-        // Resume playback immediately when tab becomes visible
-        document.addEventListener('visibilitychange', function () {
-            if (!document.hidden) ensurePlaying();
-        });
-
-        // Safe watchdog: only resume playback if paused or stuck at loop end, NEVER reload or flush buffer
-        let lastTime = -1, stuckTicks = 0;
-        setInterval(function () {
-            if (document.hidden) return;
-            if (video.paused) {
-                ensurePlaying();
-                return;
-            }
-            if (video.currentTime === lastTime) {
-                stuckTicks++;
-                if (stuckTicks >= 2) {
-                    stuckTicks = 0;
-                    if (video.duration && video.currentTime >= video.duration - 0.5) {
-                        video.currentTime = 0;
-                    }
-                    ensurePlaying();
-                }
-            } else {
-                stuckTicks = 0;
-                lastTime = video.currentTime;
-            }
-        }, 2000);
-
-        // User interactions trigger playback if autoplay was restricted by browser policy
-        ['click', 'touchstart', 'keydown'].forEach(evt => {
-            window.addEventListener(evt, ensurePlaying, { once: true, passive: true });
-        });
-    })();
-</script>
+<style>
+    html, body {
+        background: #000000 !important;
+        background-color: #000000 !important;
+    }
+</style>
 <audio id="audio"></audio>
 <script>
     window.zyoAudioLyricsEnabled = true;
@@ -789,8 +726,8 @@
     ">
         <div class="bio_content_container">
             <div class="content-container css_content_container reveal">
-                <div class="bio_banner_container" style="background: #14121a;">
-                    <img src="assets/img/banner_55842709bdf2.webp" alt="" class="bio_banner_img" loading="eager" decoding="async">
+                <div class="bio_banner_container" style="background: #000000;">
+                    <img src="assets/img/banner_55842709bdf2.webp?v=2" alt="" class="bio_banner_img" loading="eager" decoding="async">
                 </div>
                 <div class="bio_small_infomation">
                     <div class="bio_infomation" data-tippy-content="Like">
@@ -1486,6 +1423,9 @@
         }
 
         function call(action) {
+            if (window.location.protocol === 'file:') {
+                return Promise.reject(new Error('offline'));
+            }
             var controller = window.AbortController ? new AbortController() : null;
             var t = setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
             return fetch(API, {
@@ -1549,7 +1489,9 @@
                 // Nếu người dùng chưa bấm gì mới thì server là nguồn sự thật
                 if (wantLiked === target) wantLiked = serverLiked;
             }).catch(function (e) {
-                console.warn('counter:', e);
+                if (window.location.protocol !== 'file:') {
+                    console.warn('counter:', e.message || e);
+                }
                 if (apiOk) {
                     wantLiked = serverLiked;     // lỗi mạng tạm thời: trả về trạng thái server
                 } else {
@@ -1582,7 +1524,9 @@
             render();
             if (clicked) schedule();
         }).catch(function (e) {
-            console.warn('counter:', e);
+            if (window.location.protocol !== 'file:') {
+                console.warn('counter offline mode');
+            }
             goOffline();
         });
 
