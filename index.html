@@ -6,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hồ Viết Đạii</title>
+    <link rel="preload" as="image" href="assets/img/wallpaper_1920x1080.png">
     <link rel="preload" as="image" href="assets/img/banner_55842709bdf2.webp?v=2">
     <link rel="preload" as="image" href="assets/img/audioImage_0b440956db7b.webp">
     <link rel="preload" as="image" href="assets/img/avatar_2.png">
@@ -140,7 +141,7 @@
     }
 </style>
 </head>
-<body class="profile-body-1" style="background: #000000;">
+<body class="profile-body-1" style="background: #11031e;">
 <!-- google analytics removed (offline) -->
 <div id="overlay" class="overlay"></div>
 <div closeoutsidepopup="" class="popup_content_container" id="link_preview_container" style="display: none;">
@@ -413,10 +414,37 @@
 </style>
 <style>
     html, body {
-        background: #000000 !important;
-        background-color: #000000 !important;
+        background-color: #11031e !important;
+        background: #11031e !important;
+    }
+    .bio_wallpaper_bg {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        background-image: url('assets/img/wallpaper_1920x1080.png');
+        background-repeat: no-repeat;
+        background-position: center bottom;
+        background-size: cover;
+        image-rendering: pixelated;
+        image-rendering: -moz-crisp-edges;
+        image-rendering: crisp-edges;
+        z-index: -2;
+        pointer-events: none;
+    }
+    #rainCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        pointer-events: none;
+        z-index: -1;
     }
 </style>
+<div class="bio_wallpaper_bg" id="background"></div>
+<canvas id="rainCanvas"></canvas>
 <audio id="audio"></audio>
 <script>
     window.zyoAudioLyricsEnabled = true;
@@ -581,49 +609,7 @@
 
     zyoSetCurrentAudioLyrics({ lyrics: window.zyoInitialAudioLyrics });
 </script>
-<div id="zyoShaderBackgroundEffect"
-    style="position:fixed;inset:0;z-index:-1;width:100vw;height:100dvh;overflow:hidden;pointer-events:none;"></div>
-<script src="./template/js/vendor/three.classic.js"></script>
-<script src="./template/js/shader-background-effects.classic.js"></script>
-<script>
-    (function () {
-        if (!window.createShaderBackgroundEffect) return;
-        const isMobile = /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent)
-            || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-        const SEL = '#zyoShaderBackgroundEffect';
-        let instance = null;
 
-        function start() {
-            if (!document.querySelector(SEL)) return;
-            try {
-                instance = window.createShaderBackgroundEffect(SEL, {
-                    effect: window.zyoShaderEffectFromBackgroundValue(19),
-                    color: '#ffffff',
-                    animate: true,
-                    width: () => window.innerWidth,
-                    height: () => window.innerHeight,
-                    renderScale: isMobile ? 0.45 : 0.65,
-                    maxDpr: isMobile ? 1 : 1.5,
-                    maxFPS: isMobile ? 20 : 30,
-                    powerPreference: 'low-power',
-                    onContextLost: function () {
-                        setTimeout(function () {
-                            if (instance && instance.isContextLost && instance.isContextLost()) {
-                                try { instance.destroy && instance.destroy(); } catch (e) { }
-                                instance = null;
-                                setTimeout(start, 500);
-                            }
-                        }, 2000);
-                    },
-                });
-            } catch (e) {
-                console.warn('Shader init warning:', e);
-            }
-        }
-
-        start();
-    })();
-</script>
 <script>
     function createSlider(sliderId, sliderValueId, unit) {
         var slider = document.getElementById(sliderId);
@@ -659,6 +645,11 @@
 </script>
 <script src="./template/js/iziToast.min.js" type="text/javascript"></script>
 <script src="./template/js/main.js" type="text/javascript"></script>
+<script>
+    if (typeof createRainEffect === 'function') {
+        createRainEffect('rainCanvas', 140, 'rgba(230, 240, 255, 0.45)');
+    }
+</script>
 <script>
     // An toàn: nếu main.js không có toggleActive thì onclick sẽ không ném ReferenceError
     if (typeof window.toggleActive !== 'function') {

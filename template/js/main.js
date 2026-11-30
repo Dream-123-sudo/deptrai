@@ -670,40 +670,44 @@ function createRainEffect(canvasId, rainAmount, rainColor) {
     }
 
     const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
 
     const raindrops = [];
 
     // Tạo giọt mưa
     for (let i = 0; i < rainAmount; i++) {
         raindrops.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        length: Math.random() * 20 + 10,
-        velocityY: Math.random() * 5 + 2,
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            length: Math.random() * 20 + 10,
+            velocityY: Math.random() * 5 + 3,
         });
     }
 
     // Hàm vẽ mưa
     function drawRain() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = rainColor;
+        ctx.strokeStyle = rainColor || 'rgba(255, 255, 255, 0.45)';
         ctx.lineWidth = 1;
         ctx.lineCap = 'round';
 
         raindrops.forEach(drop => {
-        ctx.beginPath();
-        ctx.moveTo(drop.x, drop.y);
-        ctx.lineTo(drop.x, drop.y + drop.length);
-        ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(drop.x, drop.y);
+            ctx.lineTo(drop.x, drop.y + drop.length);
+            ctx.stroke();
 
-        drop.y += drop.velocityY;
+            drop.y += drop.velocityY;
 
-        if (drop.y > canvas.height) {
-            drop.y = -drop.length;
-            drop.x = Math.random() * canvas.width;
-        }
+            if (drop.y > canvas.height) {
+                drop.y = -drop.length;
+                drop.x = Math.random() * canvas.width;
+            }
         });
 
         requestAnimationFrame(drawRain);
