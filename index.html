@@ -140,6 +140,14 @@
         font-weight: 500 !important;
         letter-spacing: 0.02em;
     }
+    /* Avatar Discord: ẩn cho tới khi ảnh thật tải xong, tránh nháy ảnh dự phòng avatar_2.png */
+    #discordAvatar {
+        opacity: 0;
+        transition: opacity .25s ease;
+    }
+    #discordAvatar.is-ready {
+        opacity: 1;
+    }
 </style>
 </head>
 <body class="profile-body-1">
@@ -928,6 +936,33 @@
                                 <div class="widget_avatar_container">
                                     <img id="discordAvatar" src="assets/img/avatar_2.png"
                                         class="widget_avatar discord_presence_avatar">
+                                    <script>
+                                        (function () {
+                                            var el = document.getElementById('discordAvatar');
+                                            if (!el) return;
+                                            function ready() { el.classList.add('is-ready'); }
+                                            // Dùng lại avatar thật đã lưu từ lần vào trước => hiện đúng ảnh ngay
+                                            try {
+                                                var cached = localStorage.getItem('zyoDiscordAvatar');
+                                                if (cached) {
+                                                    el.addEventListener('load', ready, { once: true });
+                                                    el.addEventListener('error', ready, { once: true });
+                                                    el.src = cached;
+                                                    if (el.complete) ready();
+                                                }
+                                            } catch (e) { }
+                                            // Dự phòng: nếu Discord/Lanyard quá chậm hoặc lỗi thì vẫn hiện ảnh mặc định sau 4s
+                                            setTimeout(ready, 4000);
+                                        })();
+                                        window.zyoSetDiscordAvatar = function (el, url) {
+                                            try { localStorage.setItem('zyoDiscordAvatar', url); } catch (e) { }
+                                            if (el.getAttribute('src') === url) { el.classList.add('is-ready'); return; }
+                                            var pre = new Image();
+                                            pre.onload = function () { el.src = url; el.classList.add('is-ready'); };
+                                            pre.onerror = function () { el.classList.add('is-ready'); };
+                                            pre.src = url;
+                                        };
+                                    </script>
                                     <img id="discordAvatarEffect"
                                         src="assets/discord/decoration_a_58b384fdc89fcf74266ccfa474636337.png"
                                         class="widget_avatar_effect" style="display:none;">
@@ -1989,7 +2024,7 @@
             const avatarEl = document.getElementById('discordAvatar');
             if (avatarEl && user?.avatar) {
                 const isAnimated = user.avatar.startsWith('a_');
-                avatarEl.src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${isAnimated ? 'gif' : 'png'}?size=256`;
+                zyoSetDiscordAvatar(avatarEl, `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${isAnimated ? 'gif' : 'png'}?size=256`);
             }
 
             // 2. Avatar Decoration
